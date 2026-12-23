@@ -29,6 +29,8 @@ Before making non-trivial changes, consult:
 
 ## Verification Commands
 
+A `pre-push` hook lives at `.githooks/pre-push` (enable locally with `git config core.hooksPath .githooks`). It runs the same checks as CI before pushing.
+
 Run all relevant checks before finishing a change (and before committing):
 
 ```sh

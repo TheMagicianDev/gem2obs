@@ -10,6 +10,16 @@ Maintainer guide for building, testing, releasing, and automating Homebrew updat
 - `sh` and `curl` (for testing `install.sh`)
 - `ruby` (for validating workflow YAML and `Formula/gem2obs.rb`)
 
+### Enable Local Git Hooks
+
+Enable the version-controlled `pre-push` hook so formatting, `clippy`, and tests run automatically before every push (matching CI):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+To bypass the hook in an emergency: `git push --no-verify`.
+
 ### Common Commands
 
 ```sh
