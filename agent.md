@@ -59,6 +59,7 @@ Make commits **atomic** so every commit is easy to review, bisect, and revert:
 - **One logical change per commit.** Do not bundle a bug fix, a new tag converter, a refactor, and a docs update into the same commit.
 - **Keep every commit self-contained and passing.** Each commit should compile and pass tests on its own.
 - **Separate mechanical edits.** If formatting-only or file-move changes are large, commit them separately from behavioral changes.
+- **Commit without GPG signing:** Always pass `--no-gpg-sign` when committing from agent environments (`git commit --no-gpg-sign -m "..."`), since isolated agent profiles do not have access to the user's GPG keyring.
 - **Review your diff before committing.** Use `git status` and `git diff` (or `git diff --staged`) to confirm no stray files, debug prints, or unrelated edits slipped in.
 - **Use Conventional Commit prefixes** with concise imperative subjects:
   - `feat:` — new tag converter, CLI flag, or user-visible capability
