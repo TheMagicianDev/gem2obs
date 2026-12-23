@@ -7,6 +7,7 @@ Instructions for AI coding agents working in this repository.
 `gem2obs` is a fast, parallel Rust CLI that converts Gemini chat export XML/HTML tags into native Obsidian Markdown.
 
 Before making non-trivial changes, consult:
+
 - [docs/dev/architecture.md](docs/dev/architecture.md) — module layout, parser invariants, and how to add new tag converters.
 - [docs/dev/releasing.md](docs/dev/releasing.md) — CI checks, release pipeline, Homebrew tap automation, and installer details.
 
@@ -18,7 +19,7 @@ Before making non-trivial changes, consult:
 
 ## Core Invariants (Never Break These)
 
-1. **Never touch code blocks or inline code:** Tags inside ```` ``` ```` / `~~~` fences or `` `...` `` spans must remain byte-for-byte unchanged.
+1. **Never touch code blocks or inline code:** Tags inside ` ``` ` / `~~~` fences or `` `...` `` spans must remain byte-for-byte unchanged.
 2. **Preserve standard Markdown:** Never alter autolinks (`<https://...>`, `<http://...>`, `<mailto:...>`) or `<br>` tags.
 3. **Preserve idempotency:** Transforming already-transformed output must report `changed == false` and `stats.total() == 0`.
 4. **Preserve line endings:** Maintain `CRLF` vs `LF` endings as found in the input.
@@ -74,11 +75,16 @@ Make commits **atomic** so every commit is easy to review, bisect, and revert:
   - `chore:` — dependency bumps, formatting, repo housekeeping
 
 Examples of clean atomic commits:
+
 - `feat: convert <Callout> blocks to native Obsidian callouts`
 - `fix: preserve trailing newline when collapsing blank lines`
 - `test: add CRLF and malformed comparison table test cases`
 - `docs: split developer docs into docs/dev/`
 - `ci: add Homebrew formula update job to release workflow`
+
+# Dependencies
+
+When picking any dependency, make sure it's the latest. Always check online for the latest version of a package and use that version.
 
 ## Safety Notes
 
