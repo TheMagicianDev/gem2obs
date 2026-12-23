@@ -64,15 +64,27 @@ jobs:
           - os: macos-latest
             target: aarch64-apple-darwin
             cross: false
+            archive_ext: tar.gz
           - os: macos-latest
             target: x86_64-apple-darwin
             cross: false
+            archive_ext: tar.gz
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             cross: false
+            archive_ext: tar.gz
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             cross: true
+            archive_ext: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            cross: false
+            archive_ext: zip
+          - os: windows-latest
+            target: aarch64-pc-windows-msvc
+            cross: false
+            archive_ext: zip
 
     steps:
       - uses: actions/checkout@v6
@@ -99,7 +111,8 @@ jobs:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: cargo build --release --locked --target "${{ matrix.target }}"
 
-      - name: Package release archive
+      - name: Package release archive (Unix)
+        if: runner.os != 'Windows'
         env:
           TAG: ${{ needs.verify.outputs.tag }}
           TARGET: ${{ matrix.target }}
@@ -111,11 +124,25 @@ jobs:
           tar -czf "${STAGE}.tar.gz" "$STAGE"
           rm -rf "$STAGE"
 
+      - name: Package release archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          $stage = "${env:BIN_NAME}-${env:TAG}-${env:TARGET}"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/${env:TARGET}/release/${env:BIN_NAME}.exe" "$stage/${env:BIN_NAME}.exe"
+          Copy-Item README.md, LICENSE "$stage/"
+          Compress-Archive -Path $stage -DestinationPath "${stage}.zip" -Force
+          Remove-Item -Recurse -Force $stage
+
       - name: Upload archive artifact
         uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.target }}
-          path: "${{ env.BIN_NAME }}-${{ needs.verify.outputs.tag }}-${{ matrix.target }}.tar.gz"
+          path: "${{ env.BIN_NAME }}-${{ needs.verify.outputs.tag }}-${{ matrix.target }}.${{ matrix.archive_ext }}"
           if-no-files-found: error
 
   release:
@@ -134,7 +161,7 @@ jobs:
       - name: Generate SHA-256 checksums
         run: |
           cd dist
-          sha256sum *.tar.gz > SHA256SUMS.txt
+          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create or update GitHub Release
@@ -144,6 +171,7 @@ jobs:
           generate_release_notes: true
           files: |
             dist/*.tar.gz
+            dist/*.zip
             dist/SHA256SUMS.txt
 
   update-homebrew:
