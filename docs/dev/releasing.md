@@ -52,9 +52,8 @@ ruby -ryaml -e 'Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f); put
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on every push to `main` and every pull request:
 
-1. `cargo fmt --all -- --check`
-2. `cargo clippy --locked --all-targets -- -D warnings`
-3. `cargo test --locked`
+- **`lint`** (`ubuntu-latest`): `cargo fmt --all -- --check` and `cargo clippy --locked --all-targets -- -D warnings`.
+- **`test`** (`ubuntu-latest`, `windows-latest`): `cargo test --locked`.
 
 ## Release Pipeline
 
@@ -63,12 +62,14 @@ ruby -ryaml -e 'Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f); put
 ### Jobs
 
 1. **`verify`** — Confirms the tag version (`vX.Y.Z` without `v`) matches `version` in `Cargo.toml`, and runs `cargo test --locked`.
-2. **`build`** — Builds release binaries and packages `gem2obs-<tag>-<target>.tar.gz` (containing `gem2obs`, `README.md`, and `LICENSE`) for:
-   - `aarch64-apple-darwin` (on `macos-latest`)
-   - `x86_64-apple-darwin` (cross-compiled on `macos-latest`)
-   - `x86_64-unknown-linux-gnu` (on `ubuntu-latest`)
-   - `aarch64-unknown-linux-gnu` (cross-compiled on `ubuntu-latest` with `gcc-aarch64-linux-gnu`)
-3. **`release`** — Downloads all build artifacts, generates `SHA256SUMS.txt`, and publishes/updates the GitHub Release via `softprops/action-gh-release@v2` with auto-generated release notes.
+2. **`build`** — Builds release binaries and packages archives (containing the binary, `README.md`, and `LICENSE`) for:
+   - `aarch64-apple-darwin` (`.tar.gz`, on `macos-latest`)
+   - `x86_64-apple-darwin` (`.tar.gz`, cross-compiled on `macos-latest`)
+   - `x86_64-unknown-linux-gnu` (`.tar.gz`, on `ubuntu-latest`)
+   - `aarch64-unknown-linux-gnu` (`.tar.gz`, cross-compiled on `ubuntu-latest` with `gcc-aarch64-linux-gnu`)
+   - `x86_64-pc-windows-msvc` (`.zip`, on `windows-latest`)
+   - `aarch64-pc-windows-msvc` (`.zip`, cross-compiled on `windows-latest`)
+3. **`release`** — Downloads all build artifacts, generates `SHA256SUMS.txt` covering all `.tar.gz` and `.zip` archives, and publishes/updates the GitHub Release via `softprops/action-gh-release@v3` with auto-generated release notes.
 4. **`update-homebrew`** — Uses the `HOMEBREW_TAP_GITHUB_TOKEN` secret to check out `TheMagicianDev/homebrew-tap`, updates `version`, all 4 platform `url`s, and all 4 `sha256` values in `Formula/gem2obs.rb` from `SHA256SUMS.txt`, checks syntax with `ruby -c`, commits `gem2obs <tag>`, and pushes to `main`.
 
 ### One-Time Setup
@@ -96,13 +97,13 @@ To re-run the release workflow manually for an existing tag, trigger **Actions �
 
 ## Installer Script Environment Variables
 
-`install.sh` supports these environment variables (useful for testing forks or CI):
+`install.sh` (macOS/Linux) and `install.ps1` (Windows) support these environment variables (useful for testing forks or CI):
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
 | `GEM2OBS_REPO` | `TheMagicianDev/gem2obs` | GitHub `owner/repo` to fetch releases from |
-| `GEM2OBS_VERSION` | *(latest release)* | Pin a specific release tag (same as `--version`) |
-| `GEM2OBS_INSTALL_DIR` | `$HOME/.local/bin` | Destination directory (same as `--dir`) |
+| `GEM2OBS_VERSION` | *(latest release)* | Pin a specific release tag (`--version` / `-Version`) |
+| `GEM2OBS_INSTALL_DIR` | `$HOME/.local/bin` / `%LOCALAPPDATA%\gem2obs\bin` | Destination directory (`--dir` / `-InstallDir`) |
 
 ## Troubleshooting
 

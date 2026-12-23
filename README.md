@@ -26,6 +26,14 @@ To install a specific version or choose a different directory:
 curl -fsSL https://raw.githubusercontent.com/TheMagicianDev/gem2obs/main/install.sh | sh -s -- --version v0.1.0 --dir /usr/local/bin
 ```
 
+### Windows Installer (PowerShell)
+
+Downloads the prebuilt `.zip` archive for your architecture (`x86_64` / `ARM64`), verifies its SHA-256 checksum, installs `gem2obs.exe` into `%LOCALAPPDATA%\gem2obs\bin`, and adds it to your user `PATH`:
+
+```powershell
+irm https://raw.githubusercontent.com/TheMagicianDev/gem2obs/main/install.ps1 | iex
+```
+
 ### Manual Download
 
 1. Download the archive for your platform from the [Releases](https://github.com/TheMagicianDev/gem2obs/releases) page:
@@ -33,6 +41,8 @@ curl -fsSL https://raw.githubusercontent.com/TheMagicianDev/gem2obs/main/install
    - **macOS (Intel):** `gem2obs-<tag>-x86_64-apple-darwin.tar.gz`
    - **Linux (x86_64):** `gem2obs-<tag>-x86_64-unknown-linux-gnu.tar.gz`
    - **Linux (ARM64):** `gem2obs-<tag>-aarch64-unknown-linux-gnu.tar.gz`
+   - **Windows (x86_64):** `gem2obs-<tag>-x86_64-pc-windows-msvc.zip`
+   - **Windows (ARM64):** `gem2obs-<tag>-aarch64-pc-windows-msvc.zip`
 2. Verify the checksum and install the binary:
 
 ```sh
@@ -43,6 +53,13 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 tar -xzf gem2obs-<tag>-<target>.tar.gz
 install -m 755 gem2obs-<tag>-<target>/gem2obs ~/.local/bin/gem2obs
+```
+
+```powershell
+# Windows (PowerShell)
+Get-FileHash .\gem2obs-<tag>-<target>.zip -Algorithm SHA256
+# Compare with SHA256SUMS.txt, then extract gem2obs.exe to a folder on your PATH.
+Expand-Archive .\gem2obs-<tag>-<target>.zip -DestinationPath .
 ```
 
 ### Build from Source

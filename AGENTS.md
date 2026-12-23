@@ -26,6 +26,7 @@ Before making non-trivial changes, consult:
 6. **Zero data loss on malformed payloads:** Unparseable `<ProductComparisonTable>` JSON or unknown tags must degrade gracefully rather than dropping content.
 7. **No personal data in tests or fixtures:** Use synthetic sample content only in `tests/fixtures/` and unit tests.
 8. **Minimal dependencies:** Prefer the hand-written single-pass scanner in `src/tags.rs` and `src/transform.rs` over adding `regex` or heavy XML dependencies unless clearly justified.
+9. **Cross-platform paths:** Handle both `/` and `\` separators and check both `HOME` and `USERPROFILE` when resolving paths or home directories.
 
 ## Verification Commands
 
