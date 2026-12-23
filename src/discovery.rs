@@ -46,12 +46,31 @@ fn has_glob_meta(s: &str) -> bool {
 }
 
 fn expand_tilde(input: &str) -> String {
-    if let Some(rest) = input.strip_prefix("~/")
-        && let Ok(home) = std::env::var("HOME")
+    let rest = input
+        .strip_prefix("~/")
+        .or_else(|| input.strip_prefix("~\\"));
+    if let Some(rest) = rest
+        && let Some(home) = home_dir()
     {
-        return format!("{home}/{rest}");
+        return format!(
+            "{}{}",
+            home.trim_end_matches(['/', '\\']),
+            format_joined_tail(rest)
+        );
     }
     input.to_owned()
+}
+
+fn home_dir() -> Option<String> {
+    std::env::var("HOME")
+        .ok()
+        .filter(|s| !s.is_empty())
+        .or_else(|| std::env::var("USERPROFILE").ok().filter(|s| !s.is_empty()))
+}
+
+fn format_joined_tail(rest: &str) -> String {
+    let sep = if cfg!(windows) { '\\' } else { '/' };
+    format!("{sep}{rest}")
 }
 
 fn canonical_or_clean(path: &Path) -> PathBuf {
@@ -157,16 +176,47 @@ fn static_prefix_dir(path: &Path) -> PathBuf {
 }
 
 fn normalize_pattern_for_base(pattern: &str, base: &Path) -> String {
-    let base_str = base.to_string_lossy();
-    if base_str == "." {
-        return pattern.strip_prefix("./").unwrap_or(pattern).to_owned();
+    let pattern_posix = pattern.replace('\\', "/");
+    let base_posix = base.to_string_lossy().replace('\\', "/");
+    if base_posix == "." {
+        return pattern_posix
+            .strip_prefix("./")
+            .unwrap_or(&pattern_posix)
+            .to_owned();
     }
-    let trimmed_base = base_str.trim_end_matches('/');
-    if let Some(rest) = pattern.strip_prefix(trimmed_base) {
+    let trimmed_base = base_posix.trim_end_matches('/');
+    if let Some(rest) = pattern_posix.strip_prefix(trimmed_base) {
         let rest = rest.trim_start_matches('/');
         if !rest.is_empty() {
             return rest.to_owned();
         }
     }
-    pattern.to_owned()
+    pattern_posix
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_windows_backslash_globs_relative_to_base() {
+        assert_eq!(
+            normalize_pattern_for_base(r".\vault\**\*.md", Path::new(".")),
+            "vault/**/*.md"
+        );
+        assert_eq!(
+            normalize_pattern_for_base(r"C:\Notes\vault\**\*.md", Path::new(r"C:\Notes\vault")),
+            "**/*.md"
+        );
+        assert_eq!(
+            normalize_pattern_for_base("notes/sub/*.md", Path::new("notes")),
+            "sub/*.md"
+        );
+    }
+
+    #[test]
+    fn expand_tilde_leaves_non_tilde_paths_unchanged() {
+        assert_eq!(expand_tilde("notes/a.md"), "notes/a.md");
+        assert_eq!(expand_tilde(r"C:\notes\a.md"), r"C:\notes\a.md");
+    }
 }
