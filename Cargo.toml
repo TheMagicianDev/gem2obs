@@ -1,6 +1,6 @@
 [package]
 name = "gem2obs"
-version = "0.2.0"
+version = "0.1.0"
 edition = "2024"
 description = "Fast parallel CLI to convert Gemini exported XML/HTML tags into native Obsidian Markdown"
 license = "MIT"
